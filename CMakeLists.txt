@@ -22,7 +22,6 @@ target_include_directories(calibration_core
   PUBLIC
     ${PROJECT_SOURCE_DIR}/include
     ${OpenCV_INCLUDE_DIRS}
-    ${EIGEN3_INCLUDE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/hikSDK/include
 )
 
@@ -64,6 +63,7 @@ target_link_libraries(calibration_core
   PUBLIC
     ${OpenCV_LIBS}
     yaml-cpp
+    Eigen3::Eigen
     MvCameraControl
     fmt::fmt
     Threads::Threads

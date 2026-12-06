@@ -10,10 +10,10 @@ square_size: 30  # 标定板方格边长，单位：毫米
 HIK:
   enable_frame_rate: false  # 是否锁帧
   frame_rate: 200           # 锁帧时的帧率
-  exposure_time: 50000       # 曝光时间，单位：微秒
-  gain: 0.0              # 增益，识别标定版为 0,不然会增加噪点
+  exposure_time: 20000       # 曝光时间，单位：微秒
+  gain: 0.0                # 增益，识别标定版为 0,不然会增加噪点
   adc_bit_depth: ADCBitDepth_8  # ADC位深，8或10
-  pixel_format: BayerRG8    
+  pixel_format: BayerRG8
 UVC:
   video_path: /dev/video0   # USB相机设备路径
   image_width: 1280
@@ -25,14 +25,18 @@ IMG:
   images_path: /home/qidian/images # 图像路径
 
 # 手眼标定和重投影误差用到的相机参数
-camera_matrix: [1758.3015237914908, 0, 714.36770555866462, 0, 1757.8436901616585, 566.25412023676097, 0, 0, 1]
-distort_coeffs: [-0.060631339838418917, 0.10756719684226339, 0.0005251131930833398, 0.00047128676294572771, 0]
+camera_matrix: [2511.0663595149535, 0, 706.92137653851137, 0, 2508.7933633966263, 561.05903447259641, 0, 0, 1]
+distort_coeffs: [-0.078897359499403408, 0.15906635467854363, 0.00031557160854506412, -1.5911077453077186e-05, 0]
 
 
 # 串口参数
 Serial:
-  port_name: /dev/gimbal
+  port_name: /dev/robomaster
   baud_rate: 115200
+
+# IMU 安装系到云台系的固定旋转（行主序 3x3，与 sp_vision_25 的 R_gimbal2imubody 一致）
+# 单位阵 = IMU 系与云台系重合；若云台姿态显示/手眼标定结果出现固定偏角，修改此矩阵
+R_gimbal2imubody: [1, 0, 0, 0, 1, 0, 0, 0, 1]
 
 # 标定数据保存路径
 camera_calib_save_path: ./camera_calib_images  # 相机标定图片保存路径
