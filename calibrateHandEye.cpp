@@ -1,11 +1,11 @@
 #include "calibrate.hpp"
-#include "device.hpp"
-#include "device_factory.hpp"
 #include "serial_driver.hpp"
 #include <memory>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/highgui.hpp>
 #include "web_viewer.hpp"
+
+#include "hik_robot.hpp"
 
 using namespace std;
 using namespace cv;
@@ -53,8 +53,7 @@ int main(int argc, char* argv[]) {
     }
 
     // 初始化设备
-    auto device_ctx = qd::app::create_device(config_path);
-    auto device = std::move(device_ctx.device);
+    io::Camera camera(config_path);
     // 手眼标定串口
     std::unique_ptr<Serial_driver> protocol_ = std::make_unique<Serial_driver>(config_path);
     
@@ -68,9 +67,21 @@ int main(int argc, char* argv[]) {
     while (true) {
         // 获取图像和串口数据
         Mat img;
-        device->read(img, timestamp);
+        camera.read(img, timestamp);
         q = protocol_->read(timestamp);
-
+{
+    static uint64_t print_cnt = 0;
+    if (++print_cnt % 1 == 0) {   // 每 30 帧一次，按需改
+        const Eigen::Matrix3d R = q.toRotationMatrix();
+        const double yaw   = std::atan2(R(1, 0), R(0, 0)) * 180.0 / M_PI;
+        const double pitch = std::asin(std::clamp(-R(2, 0), -1.0, 1.0)) * 180.0 / M_PI;
+        const double roll  = std::atan2(R(2, 1), R(2, 2)) * 180.0 / M_PI;
+        fmt::print(
+            "[main] q(wxyz)=[{:+.4f} {:+.4f} {:+.4f} {:+.4f}] ypr=[yaw {:+.2f} pitch {:+.2f} roll {:+.2f}]\n",
+            q.w(), q.x(), q.y(), q.z(), yaw, pitch, roll
+        );
+    }
+}
         // 检查图像
         if (img.empty()) {
             cout << "image is empty" << endl;
@@ -86,7 +97,6 @@ int main(int argc, char* argv[]) {
             calibrate_.calibrate_handeye();
             cv::destroyAllWindows();
             protocol_.reset();
-            device.reset();
             break;
         } // 标定
         else if (key == 27)

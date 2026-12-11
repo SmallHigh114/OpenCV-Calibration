@@ -95,7 +95,6 @@ Serial_driver::Serial_driver(const std::string& config_path): queue_(5000) {
 
                     auto timestamp = std::chrono::steady_clock::now();
                     Eigen::Quaterniond q(frame.q[0], frame.q[1], frame.q[2], frame.q[3]); // wxyz
-
                     queue_.push({ q, timestamp });
                     rx_buffer_.erase(rx_buffer_.begin(), rx_buffer_.begin() + sizeof(frame));
                 }

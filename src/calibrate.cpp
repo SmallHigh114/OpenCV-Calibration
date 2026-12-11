@@ -739,9 +739,9 @@ void Calibrate::print_yaml(
     out << YAML::Newline;
     out << YAML::Comment(fmt::format(
         "相机同理想情况的偏角: yaw{:.2f} pitch{:.2f} roll{:.2f} degree",
-        rpy[2],
+        rpy[0],
         rpy[1],
-        rpy[0]
+        rpy[2]
     ));
     out << YAML::Key << "rpy";
     out << YAML::Value << ss_rpy.str();
@@ -858,9 +858,9 @@ void Calibrate::saveHandEyeCalibrationYAML(
     // 添加注释
     node["comment"] = fmt::format(
         "相机同理想情况的偏角: yaw{:.2f} pitch{:.2f} roll{:.2f} degree",
-        rpy[2],
+        rpy[0],
         rpy[1],
-        rpy[0]
+        rpy[2]
     );
 
     // 保存R_camera2gimbal

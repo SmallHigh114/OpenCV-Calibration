@@ -1,11 +1,11 @@
 #include "calibrate.hpp"
-#include "device.hpp"
-#include "device_factory.hpp"
 #include <memory>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include "web_viewer.hpp"
+
+#include "hik_robot.hpp"
 
 using namespace std;
 using namespace cv;
@@ -32,9 +32,12 @@ int main(int argc, char* argv[]) {
     auto config_path = cli.get<std::string>("config-path");
 
     // 初始化设备
-    auto device_ctx = qd::app::create_device(config_path);
-    auto device = std::move(device_ctx.device);
-    int wait_time = device_ctx.wait_time; // 用于图片显示延迟
+    // auto device_ctx = qd::app::create_device(config_path);
+    // auto device = std::move(device_ctx.device);
+    // int wait_time = device_ctx.wait_time; // 用于图片显示延迟
+
+    io::Camera camera(config_path);
+
     // 初始化标定类
     auto calibrate_ = qd::calibrate::Calibrate(config_path);
 
@@ -52,21 +55,21 @@ int main(int argc, char* argv[]) {
 
     while (true) {
         Mat img;
-        device->read(img, timestamp);
-
+        // device->read(img, timestamp);
+        camera.read(img, timestamp);
         if (img.empty()) {
-            if (device->is_exhausted()) {
-                std::cout << "离线图像已读取完毕，开始执行标定。" << std::endl;
-                cv::destroyAllWindows();
-                return calibrate_.calibrate_camera() ? 0 : 1;
-            }
+            // if (device->is_exhausted()) {
+            //     std::cout << "离线图像已读取完毕，开始执行标定。" << std::endl;
+            //     cv::destroyAllWindows();
+            //     return calibrate_.calibrate_camera() ? 0 : 1;
+            // }
 
             cout << "image is empty" << endl;
             continue;
         }
 
         // int key = waitKey(wait_time);
-        int key = viewer.waitKey(wait_time);
+        int key = viewer.waitKey(1);
         if (key == 'c') {
             if (calibrate_.calibrate_camera()) {
                 cv::destroyAllWindows();
@@ -86,7 +89,7 @@ int main(int argc, char* argv[]) {
         viewer.imshow("相机标定", img);
     }
 
-    device.reset();
+    // device.reset();
     std::cout << "标定完成，程序退出" << std::endl;
     return 0;
 }

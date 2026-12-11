@@ -1,11 +1,11 @@
 #include "calibrate.hpp"
-#include "device.hpp"
-#include "device_factory.hpp"
 #include "serial_driver.hpp"
 #include "web_viewer.hpp"
 #include <memory>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/highgui.hpp>
+
+#include "hik_robot.hpp"
 
 using namespace std;
 using namespace cv;
@@ -34,8 +34,7 @@ int main(int argc, char* argv[]) {
     auto handeye_path = cli.get<std::string>("handeye-path");
 
     // 初始化设备
-    auto device_ctx = qd::app::create_device(config_path);
-    auto device = std::move(device_ctx.device);
+    io::Camera camera(config_path);
     // 初始化标定类
     auto calibrate_ = qd::calibrate::Calibrate(config_path);
 
@@ -65,7 +64,7 @@ int main(int argc, char* argv[]) {
     while (true) {
         // 获取图像和串口数据
         Mat img;
-        device->read(img, timestamp); // 若程序卡死在这里：相机没有出图
+        camera.read(img, timestamp);
         if (first_img) {
             std::cout << "首帧图像已获取" << std::endl;
             first_img = false;
@@ -101,7 +100,6 @@ int main(int argc, char* argv[]) {
     }
 
     protocol_.reset();
-    device.reset();
     std::cout << "验证程序退出" << std::endl;
     return 0;
 }

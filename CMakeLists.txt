@@ -13,6 +13,9 @@ find_package(yaml-cpp REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(fmt REQUIRED)
 find_package(Threads REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBUSB REQUIRED libusb-1.0)
+
 # 源文件
 aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR}/src SRC_LIST)
 
@@ -67,5 +70,6 @@ target_link_libraries(calibration_core
     MvCameraControl
     fmt::fmt
     Threads::Threads
+    ${LIBUSB_LIBRARIES}
     ${FILESYSTEM_LIBS}
 )
